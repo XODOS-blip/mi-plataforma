@@ -4,9 +4,9 @@ SOURCES := source
 
 include $(DEVKITARM)/base_rules
 
-CFLAGS := -g -Wall -O2 -mword-relocations -ffunction-sections -fdata-sections
+CFLAGS := -g -Wall -O2 -mword-relocations -ffunction-sections -fdata-sections -I$(DEVKITPRO)/libctru/include
 LDFLAGS := -specs=3dsx.specs -g -Wl,-Map,$(BUILD)/$(TARGET).map -Wl,--gc-sections
-LIBS := -lctru
+LIBS := -L$(DEVKITPRO)/libctru/lib -lctru
 CC := $(DEVKITARM)/bin/arm-none-eabi-gcc
 
 .PHONY: all clean
