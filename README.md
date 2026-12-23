@@ -1,9 +1,13 @@
-# Mi Plataforma
-Registro, inicio de sesión, avatar y cambio de contraseña con Next.js y Supabase.
+# XODOS Mi Plataforma + Game Store
+Next.js 15 static export para GitHub Pages, autenticación Supabase y catálogo de juegos.
 
-1. Crea un proyecto en Supabase y copia la URL y la clave pública (anon o publishable).
-2. En Vercel, importa este repo y añade las variables de `.env.local.example`.
-3. En Supabase > Authentication > URL Configuration, pon tu URL de Vercel como Site URL
-   y añade `https://TU-APP.vercel.app/**` en Redirect URLs.
+## Configuración
+1. En Supabase > SQL Editor ejecuta `supabase/schema.sql`.
+2. En Supabase > Authentication > Users abre tu usuario y asigna en **App Metadata** `{"role":"admin"}`. No uses User Metadata: el usuario puede modificarlo.
+3. En GitHub > Settings > Secrets and variables > Actions configura `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` con la clave pública anon/publishable. Nunca publiques `service_role`.
+4. Mantén GitHub Pages desplegando `out/` con el workflow incluido.
+5. En Supabase > Authentication > URL Configuration añade el dominio publicado y sus rutas de redirección.
+6. El administrador entra en `/mi-plataforma/admin/`; los usuarios en `/mi-plataforma/store/`.
 
-No hace falta ejecutar SQL: el avatar se guarda en los datos del usuario.
+## Límites técnicos
+La tienda registra la solicitud de descarga, pero una web estática no puede confirmar el fin de una descarga ni instalar CIA directamente. FBI debe realizar su propio flujo de red/QR y el usuario confirma la instalación. Para una tienda nativa 3DS hace falta un cliente homebrew separado. Publica solo homebrew, software autorizado o contenido que tengas derecho a distribuir.

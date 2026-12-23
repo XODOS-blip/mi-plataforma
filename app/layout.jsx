@@ -1,11 +1,1 @@
-import './globals.css';
-
-export const metadata = { title: 'Mi Plataforma' };
-
-export default function RootLayout({ children }) {
-  return (
-    <html lang="es">
-      <body><main>{children}</main></body>
-    </html>
-  );
-}
+import './globals.css';export const metadata={title:'XODOS · Mi Plataforma',description:'Cuenta XODOS y tienda de juegos.'};export default function RootLayout({children}){return <html lang="es"><body><main>{children}</main></body></html>}
