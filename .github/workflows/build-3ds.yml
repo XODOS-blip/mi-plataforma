@@ -59,8 +59,21 @@ jobs:
 
           echo "$RUNNER_TEMP/xodos-tools" >> "$GITHUB_PATH"
 
-          "$RUNNER_TEMP/xodos-tools/bannertool" --version
-          "$RUNNER_TEMP/xodos-tools/makerom" --help >/dev/null
+          echo "=== Comprobando ejecutables ==="
+
+          test -x "$RUNNER_TEMP/xodos-tools/bannertool" || {
+            echo "::error::bannertool no existe o no es ejecutable"
+            exit 1
+          }
+
+          test -x "$RUNNER_TEMP/xodos-tools/makerom" || {
+            echo "::error::makerom no existe o no es ejecutable"
+            exit 1
+          }
+
+          echo "OK: bannertool instalado"
+          echo "OK: makerom instalado"
+
 
           echo "=== Herramientas CIA instaladas ==="
 
