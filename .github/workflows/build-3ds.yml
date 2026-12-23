@@ -23,18 +23,29 @@ jobs:
       # git and make are host utilities, not devkitPro packages.
       # The previous workflow incorrectly passed them to dkp-pacman,
       # which caused "target not found: git / make".
-      - name: Install Nintendo 3DS toolchain
+      - name: Verify Nintendo 3DS toolchain
         shell: bash
         run: |
           set -euo pipefail
-          dkp-pacman -Syu --noconfirm 3ds-dev 3dstools
-          echo "=== Toolchain checks ==="
-          command -v arm-none-eabi-gcc
-          command -v 3dsxtool
-          command -v bannertool
-          command -v makerom
-          command -v make
+          export DEVKITPRO="${DEVKITPRO:-/opt/devkitpro}"
+          export DEVKITARM="${DEVKITARM:-$DEVKITPRO/devkitARM}"
+          export PATH="$DEVKITPRO/tools/bin:$DEVKITARM/bin:$PATH"
 
+          echo "=== Entorno devkitPro ==="
+          echo "DEVKITPRO=$DEVKITPRO"
+          echo "DEVKITARM=$DEVKITARM"
+
+          for tool in arm-none-eabi-gcc make 3dsxtool bannertool makerom; do
+            if ! command -v "$tool" >/dev/null 2>&1; then
+              echo "::error::No se encontró la herramienta: $tool"
+              echo "PATH=$PATH"
+              find "$DEVKITPRO" -type f -name "$tool" 2>/dev/null | head -20 || true
+              exit 1
+            fi
+            echo "OK: $tool -> $(command -v "$tool")"
+          done
+
+          echo "=== Herramientas verificadas ==="
       - name: Compile 3DSX and ELF
         working-directory: clients/3ds
         shell: bash
