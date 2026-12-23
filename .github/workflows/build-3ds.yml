@@ -120,6 +120,28 @@ jobs:
           test -f "$DEVKITPRO/libctru/include/3ds.h"
           echo "OK: libctru instalado."
 
+      - name: Install devkitARM CRT startup files
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM="$DEVKITPRO/devkitARM"
+          export PATH="$DEVKITARM/bin:$PATH"
+
+          echo "=== Descargando archivos CRT oficiales ==="
+          git clone --depth 1 --branch v1.2.6 https://github.com/devkitPro/devkitarm-crtls.git "$RUNNER_TEMP/devkitarm-crtls"
+
+          echo "=== Compilando archivos CRT ==="
+          make -C "$RUNNER_TEMP/devkitarm-crtls" -j2
+
+          echo "=== Instalando archivos CRT ==="
+          make -C "$RUNNER_TEMP/devkitarm-crtls" install
+
+          echo "=== Verificando 3dsx_crt0.o ==="
+          test -s "$DEVKITARM/arm-none-eabi/lib/armv6k/fpu/3dsx_crt0.o"
+
+          echo "OK: 3dsx_crt0.o instalado."
+
       - name: Compile 3DSX and ELF
         working-directory: clients/3ds
         shell: bash
