@@ -1,0 +1,62 @@
+name: Build XODOS Store for Nintendo 3DS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'clients/3ds/**'
+      - '.github/workflows/build-3ds.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-3ds:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install 3DS toolchain
+        run: dkp-pacman -Sy --noconfirm 3ds-dev 3dstools git make
+      - name: Build CIA tools
+        shell: bash
+        run: |
+          set -e
+          mkdir -p /opt/ctr-tools
+          cd /tmp
+          git clone --depth 1 https://github.com/3DSGuy/Project_CTR.git
+          make -C Project_CTR/makerom -j2
+          find Project_CTR -type f -name makerom -perm -111 -exec cp {} /opt/ctr-tools/makerom \; -quit
+          git clone --depth 1 https://github.com/Steveice10/bannertool.git
+          make -C bannertool -j2
+          find bannertool -type f -name bannertool -perm -111 -exec cp {} /opt/ctr-tools/bannertool \; -quit
+          test -x /opt/ctr-tools/makerom
+          test -x /opt/ctr-tools/bannertool
+          echo '/opt/ctr-tools' >> "$GITHUB_PATH"
+      - name: Compile 3DSX and ELF
+        working-directory: clients/3ds
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM=$DEVKITPRO/devkitARM
+          make clean
+          make
+          test -s build/xodos-store.3dsx
+          test -s build/xodos-store.elf
+      - name: Create icon, banner and CIA
+        working-directory: clients/3ds
+        run: |
+          bannertool makesmdh -s "XODOS Store" -l "XODOS Store para Nintendo 3DS" -p "XODOS" -i assets/icon.png -o build/xodos-store.icn
+          bannertool makebanner -i assets/banner.png -a assets/silence.wav -o build/xodos-store.bnr
+          makerom -f cia -o build/XODOS-Store.cia -target t -elf build/xodos-store.elf -icon build/xodos-store.icn -banner build/xodos-store.bnr -rsf xodos.rsf
+          test -s build/XODOS-Store.cia
+      - name: Upload 3DS and CIA files
+        uses: actions/upload-artifact@v4
+        with:
+          name: XODOS-Store-Nintendo-3DS
+          path: |
+            clients/3ds/build/xodos-store.3dsx
+            clients/3ds/build/XODOS-Store.cia
+          if-no-files-found: error

@@ -11,3 +11,9 @@ Next.js 15 static export para GitHub Pages, autenticación Supabase y catálogo 
 
 ## Límites técnicos
 La tienda registra la solicitud de descarga, pero una web estática no puede confirmar el fin de una descarga ni instalar CIA directamente. FBI debe realizar su propio flujo de red/QR y el usuario confirma la instalación. Para una tienda nativa 3DS hace falta un cliente homebrew separado. Publica solo homebrew, software autorizado o contenido que tengas derecho a distribuir.
+
+## Cliente nativo Nintendo 3DS (XODOS Store)
+
+Se añadió `clients/3ds/`, un cliente homebrew inicial con menú nativo y guía de acceso a la tienda web/FBI. El workflow **Build XODOS Store for Nintendo 3DS** compila los formatos `.3dsx` y `.cia` y los publica como artefactos de GitHub Actions.
+
+**Alcance de esta primera versión:** el cliente es una interfaz companion. Todavía no implementa autenticación Supabase nativa, catálogo remoto dinámico ni descargas HTTP dentro de la consola. La web y FBI no pueden instalar software silenciosamente; la instalación requiere confirmación del usuario en FBI. Distribuye solo homebrew o software autorizado.
