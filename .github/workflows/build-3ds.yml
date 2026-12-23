@@ -19,40 +19,60 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install 3DS toolchain
-        run: dkp-pacman -Sy --noconfirm 3ds-dev 3dstools git make
-      - name: Build CIA tools
+
+      # git and make are host utilities, not devkitPro packages.
+      # The previous workflow incorrectly passed them to dkp-pacman,
+      # which caused "target not found: git / make".
+      - name: Install Nintendo 3DS toolchain
         shell: bash
         run: |
-          set -e
-          mkdir -p /opt/ctr-tools
-          cd /tmp
-          git clone --depth 1 https://github.com/3DSGuy/Project_CTR.git
-          make -C Project_CTR/makerom -j2
-          find Project_CTR -type f -name makerom -perm -111 -exec cp {} /opt/ctr-tools/makerom \; -quit
-          git clone --depth 1 https://github.com/Steveice10/bannertool.git
-          make -C bannertool -j2
-          find bannertool -type f -name bannertool -perm -111 -exec cp {} /opt/ctr-tools/bannertool \; -quit
-          test -x /opt/ctr-tools/makerom
-          test -x /opt/ctr-tools/bannertool
-          echo '/opt/ctr-tools' >> "$GITHUB_PATH"
+          set -euo pipefail
+          dkp-pacman -Syu --noconfirm 3ds-dev 3dstools
+          echo "=== Toolchain checks ==="
+          command -v arm-none-eabi-gcc
+          command -v 3dsxtool
+          command -v bannertool
+          command -v makerom
+          command -v make
+
       - name: Compile 3DSX and ELF
         working-directory: clients/3ds
+        shell: bash
         run: |
+          set -euo pipefail
           export DEVKITPRO=/opt/devkitpro
-          export DEVKITARM=$DEVKITPRO/devkitARM
+          export DEVKITARM="$DEVKITPRO/devkitARM"
           make clean
           make
           test -s build/xodos-store.3dsx
           test -s build/xodos-store.elf
-      - name: Create icon, banner and CIA
+
+      - name: Create icon, banner and installable CIA
         working-directory: clients/3ds
+        shell: bash
         run: |
-          bannertool makesmdh -s "XODOS Store" -l "XODOS Store para Nintendo 3DS" -p "XODOS" -i assets/icon.png -o build/xodos-store.icn
-          bannertool makebanner -i assets/banner.png -a assets/silence.wav -o build/xodos-store.bnr
-          makerom -f cia -o build/XODOS-Store.cia -target t -elf build/xodos-store.elf -icon build/xodos-store.icn -banner build/xodos-store.bnr -rsf xodos.rsf
+          set -euo pipefail
+          bannertool makesmdh \
+            -s "XODOS Store" \
+            -l "XODOS Store para Nintendo 3DS" \
+            -p "XODOS" \
+            -i assets/icon.png \
+            -o build/xodos-store.icn
+          bannertool makebanner \
+            -i assets/banner.png \
+            -a assets/silence.wav \
+            -o build/xodos-store.bnr
+          makerom -f cia \
+            -o build/XODOS-Store.cia \
+            -target t \
+            -elf build/xodos-store.elf \
+            -icon build/xodos-store.icn \
+            -banner build/xodos-store.bnr \
+            -rsf xodos.rsf
           test -s build/XODOS-Store.cia
-      - name: Upload 3DS and CIA files
+          ls -lh build/xodos-store.3dsx build/XODOS-Store.cia
+
+      - name: Upload Nintendo 3DS files
         uses: actions/upload-artifact@v4
         with:
           name: XODOS-Store-Nintendo-3DS

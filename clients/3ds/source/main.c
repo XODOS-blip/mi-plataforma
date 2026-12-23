@@ -19,7 +19,7 @@ static void draw(void) {
     for (int i = 0; i < item_count; i++) {
         printf("%s %s\n", i == selected ? ">" : " ", items[i]);
     }
-    printf("\n\x1b[13;1HEstado de red: %s\n", aptIsNetConnected() ? "conectada" : "sin conexion");
+    printf("\n\x1b[13;1HRed: usa el navegador de Nintendo 3DS.\n");
     printf("\x1b[15;1HLa tienda web administra el catalogo y los enlaces.\n");
     printf("\x1b[16;1Hhttps://xodos-blip.github.io/mi-plataforma/\n");
     printf("\x1b[19;1HNota: esta version es un cliente inicial; no instala\nCIA automaticamente ni descarga juegos en segundo plano.\n");
