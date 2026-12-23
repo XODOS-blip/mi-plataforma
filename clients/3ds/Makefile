@@ -2,7 +2,7 @@ TARGET := xodos-store
 BUILD := build
 SOURCES := source
 
-include $(DEVKITARM)/base_rules
+include $(DEVKITARM)/3ds_rules
 
 CFLAGS := -g -Wall -O2 -mword-relocations -ffunction-sections -fdata-sections -I$(DEVKITPRO)/libctru/include
 LDFLAGS := -specs=3dsx.specs -g -Wl,-Map,$(BUILD)/$(TARGET).map -Wl,--gc-sections
