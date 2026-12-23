@@ -100,6 +100,26 @@ jobs:
           done
 
           echo "=== Herramientas verificadas ==="
+      - name: Install libctru for Nintendo 3DS
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM="$DEVKITPRO/devkitARM"
+
+          echo "=== Descargando libctru oficial ==="
+          git clone --depth 1 --branch v2.7.1 https://github.com/devkitPro/libctru.git "$RUNNER_TEMP/libctru-src"
+
+          echo "=== Compilando libctru ==="
+          make -C "$RUNNER_TEMP/libctru-src/libctru" -j2
+
+          echo "=== Instalando libctru ==="
+          make -C "$RUNNER_TEMP/libctru-src/libctru" install
+
+          test -s "$DEVKITPRO/libctru/lib/libctru.a"
+          test -f "$DEVKITPRO/libctru/include/3ds.h"
+          echo "OK: libctru instalado."
+
       - name: Compile 3DSX and ELF
         working-directory: clients/3ds
         shell: bash
