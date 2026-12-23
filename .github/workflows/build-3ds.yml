@@ -23,6 +23,47 @@ jobs:
       # git and make are host utilities, not devkitPro packages.
       # The previous workflow incorrectly passed them to dkp-pacman,
       # which caused "target not found: git / make".
+      - name: Install bannertool and makerom
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/xodos-tools"
+          cd "$RUNNER_TEMP"
+
+          echo "=== Descargando bannertool ==="
+          curl -fL \
+            https://github.com/Epicpkmn11/bannertool/releases/download/v1.2.2/bannertool.zip \
+            -o bannertool.zip
+
+          echo "e4259c08fe8944ebadd5f4b96f9a8603e5427338074cfc46323fbbc3410d51ed  bannertool.zip" | sha256sum -c -
+
+          unzip -oj bannertool.zip 'linux-x86_64/bannertool' -d "$RUNNER_TEMP/xodos-tools"
+          chmod +x "$RUNNER_TEMP/xodos-tools/bannertool"
+
+          echo "=== Descargando makerom ==="
+          curl -fL \
+            https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.18.3/makerom-v0.18.3-ubuntu_x86_64.zip \
+            -o makerom.zip
+
+          mkdir -p "$RUNNER_TEMP/makerom-extract"
+          unzip -o makerom.zip -d "$RUNNER_TEMP/makerom-extract"
+
+          MAKEROM_FILE="$(find "$RUNNER_TEMP/makerom-extract" -type f -name makerom | head -1)"
+          if [ -z "$MAKEROM_FILE" ]; then
+            echo "::error::No se encontró makerom dentro del ZIP."
+            exit 1
+          fi
+
+          cp "$MAKEROM_FILE" "$RUNNER_TEMP/xodos-tools/makerom"
+          chmod +x "$RUNNER_TEMP/xodos-tools/makerom"
+
+          echo "$RUNNER_TEMP/xodos-tools" >> "$GITHUB_PATH"
+
+          "$RUNNER_TEMP/xodos-tools/bannertool" --version
+          "$RUNNER_TEMP/xodos-tools/makerom" --help >/dev/null
+
+          echo "=== Herramientas CIA instaladas ==="
+
       - name: Verify Nintendo 3DS toolchain
         shell: bash
         run: |
