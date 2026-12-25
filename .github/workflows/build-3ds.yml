@@ -169,7 +169,7 @@ jobs:
             -i assets/banner.png \
             -a assets/silence.wav \
             -o build/xodos-store.bnr
-          makerom -f cia \
+          makerom -f cia \ -desc app:4
             -o build/XODOS-Store.cia \
             -target t \
             -elf build/xodos-store.elf \
