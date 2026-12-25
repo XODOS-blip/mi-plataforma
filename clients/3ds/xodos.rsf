@@ -16,6 +16,8 @@ Option:
   EnableCompress: true
 AccessControlInfo:
   Priority: 16
+  CpuSpeed: 268MHz
+  EnableL2Cache: false
   FileSystemAccess:
     - DirectSdmc
     - DirectSdmcWrite
@@ -23,5 +25,3 @@ SystemControlInfo:
   SaveDataSize: 0KB
   RemasterVersion: 0
   StackSize: 0x40000
-  CpuSpeed: 268MHz
-  EnableL2Cache: false
