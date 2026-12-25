@@ -169,13 +169,7 @@ jobs:
             -i assets/banner.png \
             -a assets/silence.wav \
             -o build/xodos-store.bnr
-          makerom -f cia \ -desc app:4
-            -o build/XODOS-Store.cia \
-            -target t \
-            -elf build/xodos-store.elf \
-            -icon build/xodos-store.icn \
-            -banner build/xodos-store.bnr \
-            -rsf xodos.rsf
+          makerom -f cia -o build/XODOS-Store.cia -target t -elf build/xodos-store.elf -icon build/xodos-store.icn -banner build/xodos-store.bnr -rsf xodos.rsf -desc app:4
           test -s build/XODOS-Store.cia
           ls -lh build/xodos-store.3dsx build/XODOS-Store.cia
 
